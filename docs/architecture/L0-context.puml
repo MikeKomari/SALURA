@@ -1,0 +1,25 @@
+@startuml L0-context
+title SALURA - L0 system context
+left to right direction
+
+actor "Warung / toko owner\n(customer)" as Customer
+actor "Distributor owner & admin\n(ops console users)" as Staff
+
+rectangle "SALURA\nAI order-to-cash agent" as Salura
+
+cloud "LLM provider\n(OpenAI-compatible;\ndefault Nous Portal,\ndeepseek-v4.1-flash)" as LLM
+cloud "Speech-to-text provider\n(OpenAI-compatible)" as STT
+cloud "Vision provider\n(OpenAI-compatible)" as Vision
+cloud "WhatsApp via OpenWA\n(optional, self-hosted)" as WA
+cloud "Google Sheets\n(public sheet link, import)" as Sheets
+
+Customer --> Salura : order text, voice, photo\n(web chat, HTTPS)
+Customer --> WA : WhatsApp messages
+WA --> Salura : webhook, HMAC-signed JSON
+Salura --> WA : replies, REST
+Staff --> Salura : approve / reject, settings,\nimports (HTTPS, session cookie)
+Salura --> LLM : chat completions + tool calls (HTTPS)
+Salura --> STT : voice notes (HTTPS)
+Salura --> Vision : photos (HTTPS)
+Salura --> Sheets : read CSV export (HTTPS)
+@enduml

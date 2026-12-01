@@ -1,0 +1,34 @@
+@startuml seq-order-intake
+title Order intake: customer message to confirmed order
+actor "Warung owner" as C
+participant "API\n(apps/api)" as API
+participant "SaluraService\n(packages/agent/service.ts)" as S
+participant "Orchestrator\n(orchestrator.ts)" as O
+participant "LLM provider" as L
+participant "Tools + domain rules\n(tools/*, domain/*)" as T
+database "Postgres" as DB
+
+C -> API : POST /api/conversations/:waId/messages\n(or POST /webhooks/openwa)
+API -> S : handleInbound(message)
+S -> DB : store message; take conversation lease\n(conversation_locks, 150 s)
+S -> O : run(history: last 12 messages, tools)
+loop until reply, max 12 steps, 90 s deadline
+  O -> L : chat completion with tool schemas
+  L --> O : tool call (or final reply)
+  O -> T : validate args (zod), execute
+  T -> DB : read catalog / prices / stock / credit;\nwrite draft order
+  T --> O : result (refusals returned as data)
+  O -> DB : audit_log + events (live trace)
+end
+O -> O : price guard: every Rp amount must\ncome from a tool result
+alt high-risk action (policy = approve)
+  O -> DB : insert approvals row
+else low-risk
+  T -> DB : confirm order, reserve stock
+end
+O -> DB : agent_runs (status, steps, tokens, cost)
+S -> DB : release lease
+S --> API : reply
+API --> C : reply on the same channel
+note over O : LLM failure or timeout:\nretry once, then escalate with\na fallback reply to the customer
+@enduml

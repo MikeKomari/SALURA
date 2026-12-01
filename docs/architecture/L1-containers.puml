@@ -1,0 +1,32 @@
+@startuml L1-containers
+title SALURA - L1 containers
+left to right direction
+
+actor "Warung owner" as Customer
+actor "Owner / admin" as Staff
+
+package "SALURA (one Vercel project, or one Docker container)" {
+  node "Ops console\napps/web\nReact 19 + Vite, static files" as Web
+  node "API + agent runtime\napps/api (Hono) + packages/agent\nVercel Function sin1, or Node server :8787" as Api
+  node "Vercel Cron\n/api/cron/proactive 08:00 WIB\n/api/cron/collections 09:00 WIB" as Cron
+  database "Postgres\nSupabase (prod) / PGlite (local, tests)\nDrizzle ORM, packages/db" as DB
+}
+node "OpenWA gateway\n(Docker profile 'whatsapp', port 2785)" as WA
+cloud "LLM provider" as LLM
+cloud "STT provider" as STT
+cloud "Vision provider" as Vision
+cloud "Google Sheets" as Sheets
+
+Customer --> Web : web chat (HTTPS)
+Customer --> WA : WhatsApp
+Staff --> Web : HTTPS
+Web --> Api : REST/JSON /api/*, SSE /api/events
+Cron --> Api : GET /api/cron/:job\nBearer CRON_SECRET
+WA --> Api : POST /webhooks/openwa (HMAC)
+Api --> WA : send message (REST)
+Api --> DB : SQL (orders, stock, invoices,\naudit_log, events, locks, sessions)
+Api --> LLM : /chat/completions (HTTPS)
+Api --> STT : transcription (HTTPS)
+Api --> Vision : image reading (HTTPS)
+Api --> Sheets : CSV export (HTTPS)
+@enduml

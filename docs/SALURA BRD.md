@@ -1,6 +1,6 @@
 # SALURA: Business Requirements Document (BRD)
 
-**Product:** SALURA, an AI order-to-cash agent for Indonesian FMCG distributors **Version:** 0.1 (draft) | **Date:** 5 Oct 2026 | **Context:** GTNIC 2026, AI Agent category **Status:** Market figures marked *(hypothesis)* are not yet validated with real distributors.
+**Product:** SALURA, an AI order-to-cash agent for Indonesian FMCG distributors **Version:** 0.2 (draft) | **Date:** 1 Dec 2026 | **Context:** GTNIC 2026, AI Agent category **Status:** Market figures marked *(hypothesis)* are not yet validated with real distributors.
 
 ---
 
@@ -30,7 +30,7 @@ Indonesian FMCG distributors receive most orders from warung and small stores th
 
 - BO-3: Validate the problem with at least 5 distributors before 10 Nov.
 - BO-4: Run 1-3 paid or free pilots within 3 months of the competition. *(hypothesis)*
-- BO-5: Show positive unit economics per order (agent cost lower than manual handling cost).
+- BO-5: Show positive unit economics per order (agent cost lower than manual handling cost). Target: AI cost at or under Rp292 per order (see §10).
 
 ## 4. Stakeholders
 
@@ -90,6 +90,7 @@ Targets are starting hypotheses to be replaced by measured values.
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
+| AI cost per order exceeds the Rp292 budget (more prompts per order, price change) | High | Measure per §10.3 before pilots; caching, off-peak jobs, shorter history; review plan quotas |
 | Meta Business Agent and global AI order-entry tools compete | High | Differentiate on Indonesian depth: slang, voice, handwritten documents, credit terms |
 | Agent errors on orders | High | Confidence thresholds, approval queue, repeated-run evaluation |
 | Messy or missing distributor data and APIs | Medium | CSV/Sheets connectors, validation, clear data contract |
@@ -97,11 +98,66 @@ Targets are starting hypotheses to be replaced by measured values.
 | WhatsApp policy or pricing change | Medium | Channel abstraction layer |
 | Scope too large for 3 weeks | High | Order intake first, paperwork and collections as thin slices |
 
-## 10. Business model hypothesis
+## 10. Pricing and unit economics
 
-- Monthly subscription per distributor, with tiers by order volume.
-- Optional setup fee for data onboarding.
-- Pricing to be validated through interviews; set a price only after measuring cost per order.
+### 10.1 Price list
+
+Pitch line: **SALURA costs less than one admin's salary.** Monthly subscription per distributor, tiered by order volume.
+
+| Plan | Price / month | Orders included | Price per order | AI cost budget / month | Gross margin after AI |
+| --- | --- | --- | --- | --- | --- |
+| Mulai (Start) | Rp1,49 jt | up to 1.000 | ≈ Rp1.490 | ≤ Rp292 rb | ≈ 80% |
+| **Tumbuh (Grow)**, recommended | Rp2,99 jt | up to 3.000 | ≈ Rp997 | ≤ Rp876 rb | ≈ 71% |
+| Distributor | Rp5,99 jt | up to 8.000 | ≈ Rp749 | ≤ Rp2,34 jt | ≈ 61% |
+
+| Fee | Amount |
+| --- | --- |
+| One-off setup (data import) | Rp2,5 jt |
+| Orders above the plan quota | Rp800 per order |
+| WhatsApp Business API (Meta) | Passed through at Meta's rate, no mark-up |
+
+**Comparison:** one admin in Kota Bekasi costs at least about Rp6 jt/month (UMK 2026, the regional minimum wage). The Tumbuh plan costs about half of that, and the agent works 24 hours a day. *(UMK figure as stated in the pitch deck; confirm against the official 2026 decree.)*
+
+All three plans assume the same AI budget: **about Rp292 per order.** "Gross margin after AI" counts only the AI model cost. It excludes hosting, database, speech-to-text, vision, support and WhatsApp fees.
+
+### 10.2 Does Rp292 per order hold? (DeepSeek V4.1 Flash)
+
+The agent runs on `deepseek/deepseek-v4.1-flash` (`.env.example`). One prompt (one customer message processed by the agent, including all its tool calls) uses about **23.000 tokens**.
+
+| Input | Value | Source |
+| --- | --- | --- |
+| Tokens per prompt | ≈ 23.000 | Team measurement |
+| Split assumed | 22.000 input / 1.000 output | *Assumption*: the system prompt, tool definitions and history dominate; replies are short |
+| Price, peak (DeepSeek list) | US$0,30 input / US$1,20 output per 1M tokens | DeepSeek pricing page, Oct 2026 |
+| Price, off-peak | Half of peak | Same |
+| Exchange rate | Rp16.700 per US$ | *Assumption* |
+
+**Cost per prompt:** 22.000 × $0,30/1M + 1.000 × $1,20/1M = **$0,0078 ≈ Rp130** at peak (≈ Rp65 off-peak).
+
+**Cost per order depends on how many prompts an order takes** (for example: order message, one clarifying answer, "ya" to confirm):
+
+| Prompts per order | AI cost / order (peak) | Mulai margin | Tumbuh margin | Distributor margin |
+| --- | --- | --- | --- | --- |
+| 1 | Rp130 | 91% | 87% | 83% |
+| 2 | Rp260 | 83% | 74% | 65% |
+| **2,25 (break-even with deck budget)** | **Rp292** | **80%** | **71%** | **61%** |
+| 3 | Rp390 | 74% | 61% | 48% |
+| 4 | Rp520 | 65% | 48% | 31% |
+
+**Reading:** the deck's figures hold if an average order takes about 2 prompts at peak price, or about 4 prompts at off-peak price. Above that, the Distributor plan's margin falls fastest. The overage fee (Rp800) stays above AI cost up to 6 prompts per order.
+
+**Levers if the real number is higher:** prompt caching (DeepSeek bills repeated input, such as the system prompt and tools, at a fraction of the normal rate), routing scheduled jobs to off-peak hours, and trimming the history sent per prompt (currently the last 12 messages).
+
+### 10.3 What to measure before committing to these prices
+
+The app already stores `input_tokens`, `output_tokens` and `cost_usd` per run (`agent_runs`) once `LLM_PRICE_INPUT_PER_M` and `LLM_PRICE_OUTPUT_PER_M` are set.
+
+- **OPEN QUESTION:** Is "23.000 tokens per prompt" per agent run or per model call? A run makes several model calls (up to 12 steps). If 23.000 is per call, cost per order is several times higher than shown above. Measure: average `input_tokens + output_tokens` per row in `agent_runs`.
+- **OPEN QUESTION:** Real input/output split. Measure from the same table.
+- **OPEN QUESTION:** Prompts per confirmed order. Measure: agent runs per conversation from first message to confirmed order, over the 60-case evaluation and later a pilot.
+- **OPEN QUESTION:** The price Nous Portal (the default endpoint in `.env.example`) charges for this model may differ from DeepSeek's own price. Set `LLM_PRICE_*` to the actual rate.
+- **OPEN QUESTION:** Voice notes and photos add speech-to-text and vision cost per message. Not yet included.
+- **OPEN QUESTION:** Will distributors accept these prices? Validate in the BO-3 interviews.
 
 ## 11. Timeline
 

@@ -10,6 +10,19 @@ Built for GTNIC 2026, AI Agents category ("Building Intelligent AI Agents for En
 
 > **Getting it running:** see [SETUP.md](SETUP.md) for prerequisites, every environment variable, deployment and troubleshooting.
 
+## Docs
+
+| Doc | What it answers |
+| --- | --- |
+| [BRD](docs/SALURA%20BRD.md) | Why the business needs it; pricing and unit economics |
+| [PRD](docs/SALURA%20PRD.md) | What we're building and for whom |
+| [TSD](docs/SALURA%20TSD.md) | How it's built |
+| [Architecture diagrams](docs/architecture/) | L0 context, L1 containers, order-intake sequence, data model (PlantUML) |
+| [ADRs](docs/adr/README.md) | Why we chose X over Y |
+| [Failure modes](docs/failure-modes.md) | What breaks and what happens then |
+| [Runbook](docs/runbook.md) | What to do when it breaks |
+| [SETUP](SETUP.md) | Install, configure, deploy, troubleshoot |
+
 ## Contents
 
 1. [The problem](#the-problem)

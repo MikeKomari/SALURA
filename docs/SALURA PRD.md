@@ -1,6 +1,6 @@
 # SALURA: Product Requirements Document (PRD)
 
-**Version:** 0.1 (draft) | **Date:** 5 Oct 2026 | **Companion:** SALURA BRD v0.1 SALURA stands for Smart Agent for Line-items, Updates, Reminders & Approvals.
+**Version:** 0.2 (draft) | **Date:** 1 Dec 2026 | **Companion:** SALURA BRD v0.2 SALURA stands for Smart Agent for Line-items, Updates, Reminders & Approvals.
 
 ---
 
@@ -88,21 +88,17 @@ SALURA is an AI agent for Indonesian FMCG distributors. It receives customer mes
 
 **Pattern:** planner/executor loop (reason, call tool, read result, replan) with a validation step before any write.
 
-| Tool | Purpose | Side effect |
+| Group (file in `packages/agent/src/tools/`) | Tools | Writes or sends |
 | --- | --- | --- |
-| `transcribe_audio` | Voice to text | None |
-| `read_document_image` | Extract fields from photos | None |
-| `search_catalog` | Fuzzy SKU match | None |
-| `get_customer_profile` | History, price tier, credit terms | None |
-| `check_stock` / `reserve_stock` | Inventory | Writes |
-| `check_credit` | Limit versus balance | None |
-| `create_order` / `update_order` | Order record | Writes |
-| `request_approval` | Send to human queue | Writes |
-| `compare_documents` | Order versus delivery versus invoice | None |
-| `send_message` | Customer or staff message via template | External |
-| `get_overdue_invoices` | Collections list | None |
+| Order desk (`order-tools.ts`) | `get_customer_profile`, `transcribe_audio`, `read_order_image`, `search_catalog`, `check_stock`, `check_credit`, `search_policies` | Read only |
+| | `draft_order`, `confirm_order`, `split_order`, `request_approval`, `cancel_order`, `record_promise_to_pay`, `record_payment`, `report_delivery_problem`, `escalate_to_human` | Write |
+| Proactive sales (`proactive-tools.ts`) | `get_reorder_candidates` · `send_reorder_nudge` | Read · External |
+| Delivery checks (`delivery-tools.ts`) | `read_delivery_document`, `search_catalog` · `compare_delivery`, `propose_invoice_adjustment` · `draft_staff_query` | Read · Write · External |
+| Collections (`collection-tools.ts`) | `get_overdue_invoices` · `draft_reminder` | Read · External |
 
-**Memory:** short-term conversation state; long-term customer order history and preferences. **Knowledge (RAG):** price lists, product synonyms, distributor policies written in the distributor's own terms. **Recovery:** on tool failure or low confidence, retry once, then escalate with a clear reason.
+What each tool does: README, section "Tools".
+
+**Memory:** short-term conversation state; long-term customer order history and preferences. **Knowledge (RAG):** distributor policies in `packages/agent/knowledge/*.md`, retrieved with BM25; product names matched with trigram similarity and a synonym table. Prices always come from the price list through tools, never from retrieval. **Recovery:** on tool failure or low confidence, retry once, then escalate with a clear reason.
 
 ## 6. Guardrails
 
@@ -124,15 +120,15 @@ SALURA is an AI agent for Indonesian FMCG distributors. It receives customer mes
 | Language | Indonesian first, English mixing supported |
 | Deployment | Public live URL and public repository |
 
-## 8. Architecture (proposed)
+## 8. Architecture
 
-- **Frontend:** web app with WhatsApp-style chat, approval queue, dashboard and Agent Trace.
-- **Backend:** API server with an agent orchestrator, tool layer and message abstraction (web chat now, WhatsApp Cloud API later).
-- **Models:** LLM with tool calling; speech-to-text; vision model for documents.
-- **Data:** relational database for catalog, customers, orders, invoices, audit log; vector store for policies and synonyms.
-- **Jobs:** scheduler for overdue-invoice scans.
+- **Frontend:** React ops console (`apps/web`) with WhatsApp-style chat, approval queue, dashboard and live Agent Trace.
+- **Backend:** one Hono API (`apps/api`) hosting the agent orchestrator, tool layer and channel abstraction (web chat now; WhatsApp via OpenWA on self-hosted deployments; WhatsApp Cloud API later).
+- **Models:** any OpenAI-compatible LLM with tool calling (default `deepseek/deepseek-v4.1-flash`); OpenAI-compatible speech-to-text and vision.
+- **Data:** Postgres for everything (catalog, customers, orders, invoices, payments, audit log, live events); lexical retrieval instead of a vector store.
+- **Jobs:** daily reorder offers (08:00 WIB) and payment reminders (09:00 WIB) via Vercel Cron or the in-process scheduler.
 
-Final stack to be chosen in week 1, keeping everything deployable on free or low-cost tiers.
+Details: [TSD](SALURA%20TSD.md) and [ADRs](adr/README.md).
 
 ## 9. Evaluation plan
 

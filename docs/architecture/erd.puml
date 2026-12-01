@@ -1,0 +1,63 @@
+@startuml erd
+title SALURA - data model (packages/db/src/schema.ts)
+hide circle
+skinparam linetype ortho
+
+package Catalog {
+  entity products
+  entity product_units
+  entity product_prices
+  entity product_synonyms
+  entity product_substitutes
+  entity stock
+}
+package "Order to cash" {
+  entity customers
+  entity orders
+  entity order_items
+  entity invoices
+  entity payments
+  entity bank_statement_lines
+  entity reminders
+  entity delivery_checks
+}
+package "Agent and control" {
+  entity approvals
+  entity autonomy_policies
+  entity agent_runs
+  entity audit_log
+  entity messages
+  entity conversation_state
+  entity staff
+  entity settings
+  entity eval_reports
+}
+package "Platform (serverless state)" {
+  entity users
+  entity sessions
+  entity media
+  entity events
+  entity rate_limits
+  entity conversation_locks
+}
+
+products ||--o{ product_units
+products ||--o{ product_prices
+products ||--o{ product_synonyms
+products ||--o{ product_substitutes : product_id / substitute_id
+products ||--|| stock
+customers ||--o{ orders
+orders ||--|{ order_items
+products ||--o{ order_items
+customers ||--o{ invoices
+orders |o..o{ invoices : order_id (no FK)
+customers ||--o{ payments
+payments |o--o{ bank_statement_lines
+invoices ||--o{ reminders
+customers ||--o{ reminders
+orders ||--o{ delivery_checks
+orders |o..o{ approvals : order_id (no FK)
+agent_runs ||..o{ audit_log : run_id (no FK)
+agent_runs ||..o{ approvals : run_id (no FK)
+users ||--o{ sessions
+@enduml
