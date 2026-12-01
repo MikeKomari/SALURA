@@ -1,6 +1,6 @@
 # 0002. Postgres for all data, PGlite for local runs and tests
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

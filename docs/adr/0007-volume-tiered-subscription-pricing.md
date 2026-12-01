@@ -1,6 +1,6 @@
 # 0007. Monthly subscription tiered by order volume
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

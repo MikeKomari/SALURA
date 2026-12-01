@@ -1,6 +1,6 @@
 # 0004. Any OpenAI-compatible LLM endpoint; default DeepSeek V4.1 Flash
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

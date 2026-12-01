@@ -1,6 +1,6 @@
 # 0003. Run the API as one Vercel Function, keep all state in Postgres
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

@@ -1,6 +1,6 @@
 # 0006. Lexical retrieval (BM25, trigram), no vector store
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

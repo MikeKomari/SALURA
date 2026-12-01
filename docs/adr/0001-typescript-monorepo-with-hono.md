@@ -1,6 +1,6 @@
 # 0001. One TypeScript pnpm monorepo, API on Hono
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context

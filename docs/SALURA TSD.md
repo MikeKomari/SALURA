@@ -243,7 +243,7 @@ What breaks and what happens then: [failure modes](failure-modes.md).
 
 ## 12. Decisions
 
-See the [ADR index](adr/README.md). ADRs 0001–0007 are Proposed until confirmed.
+See the [ADR index](adr/README.md). ADRs 0001–0007 are Accepted.
 
 ## 13. Open Questions
 
