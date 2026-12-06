@@ -10,6 +10,7 @@ import { AppShell } from './components/layout/app-shell.tsx';
 import { ToastProvider } from './components/ui/toast.tsx';
 import { useLiveInvalidation } from './lib/live.ts';
 import { DashboardPage } from './pages/dashboard.tsx';
+import { LandingPage } from './pages/landing.tsx';
 import { AppErrorBoundary, ErrorPage, RootErrorScreen } from './pages/error.tsx';
 
 const queryClient = new QueryClient({
@@ -27,6 +28,8 @@ function Root() {
 }
 
 const router = createBrowserRouter([
+  // The landing page, for signed-in users who want to show someone what SALURA is. Signed-out visitors get it at "/".
+  { path: '/tentang', element: <LandingPage />, errorElement: <RootErrorScreen /> },
   {
     path: '/',
     element: <Root />,

@@ -142,7 +142,18 @@ const SCENARIOS: Scenario[] = [
 export function HelpPage() {
   return (
     <Page>
-      <PageHeader title="Bantuan" subtitle="Panduan singkat untuk mencoba SALURA sendiri dalam 5 menit." />
+      <PageHeader
+        title="Bantuan"
+        subtitle="Panduan singkat untuk mencoba SALURA sendiri dalam 5 menit."
+        actions={
+          <a
+            href="/tentang"
+            className="inline-flex h-11 items-center rounded-pill border border-primary bg-surface px-5 text-label font-medium text-primary transition-colors duration-150 hover:bg-primary-soft"
+          >
+            Tentang SALURA
+          </a>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card title="Apa yang dikerjakan SALURA" className="lg:col-span-7" group={1}>

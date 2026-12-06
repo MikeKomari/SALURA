@@ -1,9 +1,10 @@
-import { LogIn } from 'lucide-react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Logo } from '../components/brand/logo.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { ErrorCallout } from '../components/ui/feedback.tsx';
 import { Field } from '../components/ui/field.tsx';
+import { Icon } from '../components/ui/icon.tsx';
 import { api, ApiError } from '../lib/api.ts';
 import type { SessionUser } from '../lib/types.ts';
 
@@ -13,7 +14,16 @@ const FACTS = [
   { title: 'Setiap langkah tercatat', text: 'Jejak agen menunjukkan alat yang dipakai, hasilnya, dan alasan setiap keputusan.' },
 ];
 
-export function LoginPage({ onLoggedIn, serverError }: { onLoggedIn: (user: SessionUser) => void; serverError?: string }) {
+export function LoginPage({
+  onLoggedIn,
+  onShowAbout,
+  serverError,
+}: {
+  onLoggedIn: (user: SessionUser) => void;
+  /** Back to the landing page. */
+  onShowAbout?: () => void;
+  serverError?: string;
+}) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
@@ -86,6 +96,16 @@ export function LoginPage({ onLoggedIn, serverError }: { onLoggedIn: (user: Sess
             </Button>
           </form>
           <p className="mt-6 text-small text-ink-3">Akun admin bisa menyetujui pesanan dan mengubah data. Akun tamu bisa mencoba chat sebagai warung dan melihat semua layar.</p>
+          {onShowAbout && (
+            <button
+              type="button"
+              onClick={onShowAbout}
+              className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-pill text-label font-medium text-primary hover:underline"
+            >
+              <Icon icon={ArrowLeft} size={16} weight="semibold" />
+              Apa itu SALURA?
+            </button>
+          )}
         </section>
       </div>
     </main>
